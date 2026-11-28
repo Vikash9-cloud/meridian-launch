@@ -1183,32 +1183,41 @@ const FALLBACK: Skeleton = {
 interface ProtocolNote {
   note: string;
   core: string;
+  // P3C: verified interaction detail from official docs (checked 28 Nov 2026),
+  // rendered as farm step 8. Absent = not researched in Phase 3C.
+  verified?: string;
 }
 
 const PROTOCOL_NOTES: Record<string, ProtocolNote> = {
   'steakhouse-financial': {
     note: 'Largest pre-token venue in the snapshot ($2.75B TVL) and the top watchlist row by implied value. First chain Base; 11 chains named. Tracked since 20 May 2025 — a shared tracking date with five other curators.',
     core: 'deposit one test position into a single Steakhouse-curated vault on Base and hold it; do not rotate vaults weekly',
+    verified: 'Steakhouse Financial — verified from its own Q&A (28 Nov 2026): Morpho vault curator; deposit USDC, USDT, WETH, EURC or cbBTC; non-custodial, deposits go straight into Morpho contracts; withdraw any time subject to available liquidity; no KYC gate; needs a self-custody wallet + ETH for gas. No token or airdrop announced.',
   },
   gauntlet: {
     note: 'Second-largest Risk Curator ($1.58B) and the widest-chain curator on the watchlist (14 chains, Base first). Tracked since 20 May 2025 (shared date).',
     core: 'deposit one test position into a single Gauntlet-curated vault on Base and hold it; do not rotate vaults weekly',
+    verified: 'Gauntlet — per Morpho API data (28 Nov 2026): USDC Prime on Base charges 0% performance fee; Gauntlet vaults on HyperEVM charge 10%; withdrawals can wait when markets are fully borrowed; cap and fee changes sit behind timelocks. No token or airdrop announced.',
   },
   'nonce-capital': {
     note: 'Youngest Risk Curator on the watchlist: 45 days tracked at 14 Nov 2026 (listed 30 Sep 2026). $514M TVL does not earn C2 — the 180-day leg fails, so this is C1.',
     core: 'deposit one test position into a single Nonce-curated vault on Ethereum and hold it; do not rotate vaults weekly',
+    verified: 'Nonce Capital — verified route via ether.fi Liquid docs (28 Nov 2026): Nonce curates ether.fi Liquid vaults and has no own deposit product — deposit into a Liquid vault instead; withdrawals up to 3 days (7 days for Liquid USD RWAs); platform + possible performance fee, rates not stated. No token or airdrop announced.',
   },
   rockawayx: {
     note: '$293M curator across 10 chains, Ethereum first. Tracked since 26 Mar 2026 (231 days) — old enough for C2 on scale and age.',
     core: 'deposit one test position into a single RockawayX-curated vault on Ethereum and hold it; do not rotate vaults weekly',
+    verified: 'RockawayX — verified from its own vault page and Marinade’s docs (28 Nov 2026): non-custodial curator; Marinade USDC Earn Vault — deposit USDC, no lockup, withdraw any time subject to lending liquidity, 0% deposit/withdrawal/management, 5% performance fee on net interest; Morpho vaults charge 0–10% performance by vault. No token or airdrop announced.',
   },
   hyperithm: {
     note: '$222M curator, 10 chains, Monad first. Tracked since 20 May 2025 (shared date with five other curators).',
     core: 'deposit one test position into a single Hyperithm-curated vault on Monad and hold it; do not rotate vaults weekly',
+    verified: 'Hyperithm — no official docs found (28 Nov 2026). Per Morpho API data: USDT0 vault, 10% performance fee; USDC Core, 5%; HYPE vault, 10% with a 3-day timelock; gas on HyperEVM is paid in HYPE. Flag: one USDT0 vault is down >95% from peak and flagged not-whitelisted by Morpho. No token or airdrop announced.',
   },
   'k3-capital': {
     note: '$208M curator, 9 chains, Monad first. Tracked since 20 May 2025 (shared date). C2 on scale and age.',
     core: 'deposit one test position into a single K3-curated vault on Monad and hold it; do not rotate vaults weekly',
+    verified: 'K3 Capital — verified from its own docs (28 Nov 2026): cbBTC vault — published defaults 0% management, 5% performance, vault-specific terms take precedence; deposits/withdrawals settle in batches targeting Mondays and Fridays, with no promised settlement time; requests cannot be cancelled once submitted; a fall in pledged cbBTC can trigger liquidation. No token or airdrop announced.',
   },
   'galaxy-curation': {
     note: '$130M curator, 3 chains (Arc first). +11.2% 7-day print — the strongest among the curators; one print, not a trend. C1.',
@@ -1225,6 +1234,7 @@ const PROTOCOL_NOTES: Record<string, ProtocolNote> = {
   clearstar: {
     note: '$162M curator, 11 chains, Flare first. −10.1% 7-day print. Tracked since 20 May 2025 (shared date). $162M fails the $200M C2 leg — C1.',
     core: 'deposit one test position into a single Clearstar-curated vault on Flare and hold it; do not rotate vaults weekly',
+    verified: 'Clearstar — no official docs found (28 Nov 2026). Per Morpho API data: Base RWA vault, 0% performance fee, 99% withdrawable; Core USDC (Arc), 5%; Core USDG (Arbitrum), 5%; cbAssets (Base), 0%; withdrawals can wait when markets are fully borrowed; owner is a 3-of-6 multisig with a 3-day timelock on cap changes. No token or airdrop announced.',
   },
   'gami-labs': {
     note: '$63M curator, 7 chains, Stellar first. Listed 29 May 2026 (169 days) — just under the 180-day C2 leg, so C1. +9.0% 7-day print.',
@@ -1237,14 +1247,17 @@ const PROTOCOL_NOTES: Record<string, ProtocolNote> = {
   onre: {
     note: 'Solana-only RWA vault ($309M). RWA means eligibility/KYC gates are likely — confirm on the docs; C3 research-only until eligible (conditional C2).',
     core: 'deposit one test position into an OnRe RWA vault on Solana and hold it — only if eligible on the docs',
+    verified: 'OnRe — verified from its own points docs (28 Nov 2026): KYC-gated, one-time KYC with wallet whitelisting; deposit USDC or sUSDe for ONyc tokens; redemptions run quarterly with a 30-day notice window at last published NAV. Fees were not stated in the official pages checked. Points have no monetary value and no token is announced.',
   },
   opentrade: {
     note: 'RWA vault ($242M) on Avalanche + Ethereum + Plume Mainnet — Plume Mainnet is the RWA-native chain option. C3 research-only until eligible (conditional C2).',
     core: 'deposit one test position into an OpenTrade RWA vault on Avalanche and hold it — only if eligible on the docs',
+    verified: 'OpenTrade — per its published vault terms (28 Nov 2026): KYC-gated (Verite identity check); deposit USDC, USDT or EURC and receive vault tokens accruing interest; transfers limited to approved holders; vaults sit in bankruptcy-remote SPVs. Fees were not stated in the official pages checked. No token or airdrop announced.',
   },
   'plume-vaults': {
     note: 'RWA vaults ($212M) across 5 chains with Plume Mainnet second-named. C3 research-only until eligible (conditional C2).',
     core: 'deposit one test position into a Plume RWA vault on Ethereum and hold it — only if eligible on the docs',
+    verified: 'Plume Vaults — verified from Nest/Plume’s own docs (28 Nov 2026): deposit USDC, USDT or pUSD and receive a vault token (nTBILL, nCREDIT, FACTOR); yield accrues in the token price; redeem any time — most redemptions complete within minutes, some vaults take 1–4 days. No deposit/withdrawal fee shown; management/performance fees not stated. No token or airdrop announced.',
   },
   r25: {
     note: 'RWA ($198M) on Pharos + Sui, both chains named (Sui as the extension). 199 days tracked — recently tracked. C3 research-only until eligible (conditional C1).',
@@ -1257,6 +1270,7 @@ const PROTOCOL_NOTES: Record<string, ProtocolNote> = {
   lofty: {
     note: 'Oldest watchlist row: tracked since 4 Aug 2022 (4+ years), Algorand-only RWA at $101M. Longevity is context, not a quality claim. C3 research-only until eligible (conditional C1).',
     core: 'deposit one test position into a Lofty RWA product on Algorand and hold it — only if eligible on the docs',
+    verified: 'Lofty — verified from its own fee guide (28 Nov 2026): property tokens from $50; rent paid daily in USDC; 3% secondary-market fee on both buys and sells (its FAQ has been quoted as 2.5% on purchases — confirm on the listing); no hold period, marketplace runs 24/7, but a sale needs a buyer; sell orders lapse after 30 days. No token or airdrop announced.',
   },
   ember: {
     note: 'RWA ($90M) across 6 chains, Ethereum first. 423 days tracked — stated plainly, not flagged as recent. C3 research-only until eligible (conditional C1).',
@@ -1265,14 +1279,17 @@ const PROTOCOL_NOTES: Record<string, ProtocolNote> = {
   veda: {
     note: '$1.56B allocator across 13 chains — first-named chain is Ink (unusual; name it exactly, not Ethereum). C2 on scale and age. Allocator strategies change under you.',
     core: 'deposit one test position into a Veda allocator vault on Ink and hold it; check the published strategy list, not the snapshot',
+    verified: 'Veda — verified from BoringVault docs via Privy (28 Nov 2026): deposits lock shares briefly after each deposit and a new deposit re-locks the whole position; no claim step, rewards compound into the share price; one transaction each way; performance fee set by agreement. No token or airdrop announced.',
   },
   upshift: {
     note: '$499M allocator, 15 chains, Ethereum first, with Stellar/Flare/Monad in the extension list. C2 on scale and age.',
     core: 'deposit one test position into an Upshift allocator vault on Ethereum and hold it; check the published strategy list, not the snapshot',
+    verified: 'Upshift — verified from its own docs (28 Nov 2026): multi-asset vaults on August infrastructure, not standard ERC-4626; withdrawals settle into one reference asset and are epoch-based (requestRedeem, then claim); instantRedeem bypasses the epoch for a fee; per-vault fees are set by the operator. No token or airdrop announced.',
   },
   lagoon: {
     note: 'Widest-chain watchlist row: 23 chains, Ethereum first. $151M fails the $200M C2 leg — C1. T1 on one chain; the multi-chain extension is T3, not T2.',
     core: 'deposit one test position into a Lagoon allocator vault on Ethereum and hold it; check the published strategy list, not the snapshot',
+    verified: 'Lagoon — verified from Lagoon/DAMM docs (28 Nov 2026): ERC-7540 async vaults — request deposit, settle at the next NAV update, then claim shares; pending funds earn no yield; v0.5 withdrawal requests cannot be cancelled; DAMM funds run whitelist-mode; AUM + performance fees with a high-water mark, charged at settlement; entry/exit 0% on DAMM funds. No token or airdrop announced.',
   },
   curvance: {
     note: 'Lending on Monad only ($136M), 352 days tracked, +0.7% 7-day print. Supply is the core step; borrowing is an optional higher-risk T2 extension, not the default.',
@@ -1293,6 +1310,7 @@ const PROTOCOL_NOTES: Record<string, ProtocolNote> = {
   'hive-protocol': {
     note: 'A chain, not a dApp ($199M, BSquared only). The route is to use the chain — hold/bridge the native asset and use a native venue — not to deposit into a vault. No staking or vault product is invented.',
     core: 'use the Hive chain: hold the native asset on BSquared and use a native venue once',
+    verified: 'Hive Protocol — its official site could not be verified live on 28 Nov 2026. Per third-party guides: stake BTC to safeguard B² and receive $B2; staking described as fee-free with a 1-day unstaking lock; unstake, wait ~24h pending, then withdraw. Some countries are restricted. No token claim or airdrop is confirmed.',
   },
   noble: {
     note: 'A chain ($83M, Noble only) with tracking start unknown in the snapshot — stated, not guessed. Use the chain; do not invent a vault product.',
@@ -1308,7 +1326,8 @@ const PROTOCOL_NOTES: Record<string, ProtocolNote> = {
   },
   'bittensor-dtao': {
     note: 'DEX on Bittensor ($376M, single non-EVM chain). Listed 19 Sep 2026 — 56 days tracked, the second-youngest watchlist row — so C1, not C2, despite $376M TVL. Pool composition and impermanent loss depend on the live pools.',
-    core: 'provide liquidity to one Bittensor dTAO pool on Bittensor and hold the position',
+    core: 'stake TAO with one validator on a Bittensor subnet via the official staking docs (root stake stays TAO; subnet stake swaps TAO for alpha) and hold the position',
+    verified: 'Bittensor dTAO — verified from Bittensor’s own staking docs (28 Nov 2026): stake TAO with a validator — root stake (netuid 0) stays TAO with no pool swap; subnet stake swaps TAO for that subnet’s alpha at the pool price; delegate take max 18%; minimum stake 0.002 TAO; no unbonding period, unstake settles immediately; each stake/unstake pays a chain fee plus ~0.05% pool swap fee.',
   },
   'doppler-finance': {
     note: 'CeDeFi venue ($93M) on Ripple + Ethereum. Custody is the central question: confirm what is custodial vs on-chain on the docs. C1, research-first.',
@@ -1321,6 +1340,7 @@ const PROTOCOL_NOTES: Record<string, ProtocolNote> = {
   'lightning-network': {
     note: 'A payments network ($218M, Bitcoin), not a vault — tracking start unknown. The interaction is channel opening and liquidity management, not a deposit. T2, C1 (age unknown, so the C2 age leg cannot be satisfied).',
     core: 'open a Lightning channel on Bitcoin, fund it once, and manage its liquidity',
+    verified: 'Lightning Network — no token exists, so no airdrop is possible. Verified route (28 Nov 2026): run LND or Core Lightning beside a fully synced Bitcoin node; open channels (guides recommend 200k–500k sats minimum); earn a few sats per forwarded payment by setting routing fees; channel open/close costs on-chain BTC fees; the node must stay online.',
   },
   'mezo-earn': {
     note: 'Governance-incentive flow ($54M) on Mezo only. Take the exact mechanism from the protocol’s docs (voting, staking for incentives, or similar); do not assume a mechanism from the category name.',
@@ -1337,14 +1357,17 @@ const PROTOCOL_NOTES: Record<string, ProtocolNote> = {
   symbiotic: {
     note: 'Collateral market ($254M) on Ethereum, listed 11 Jun 2024. Whether collateral can be slashed, and on what terms, is not in the snapshot — confirm before depositing. T1/C2.',
     core: 'deposit collateral into a Symbiotic market on Ethereum and hold it',
+    verified: 'Symbiotic — verified from its core contract docs (28 Nov 2026): vaults take one ERC20 collateral and mint shares; withdrawal is two-stage — withdraw() burns shares into a ticket, claim() after the next epoch; deposits may be whitelist-gated; collateral can be slashed on operator misbehaviour. Points exist; no official statement ties them to a token airdrop.',
   },
   usdd: {
     note: 'CDP/stablecoin protocol ($1.06B) on Tron first + Ethereum + Binance, 611 days tracked. Holding the stablecoin is the default core step; minting is a separate higher-risk T2 variant. Exit order: repay minted stablecoin first, then withdraw collateral.',
     core: 'hold the USDD stablecoin in the venue’s product on Tron',
+    verified: 'USDD — per USDD/TRON docs (28 Nov 2026): the Peg Stability Module swaps USDD 1:1 for USDT/USDC; CDP vaults need 120–150% collateral by type, a 13% liquidation fee and a 1,000 USDD minimum debt; repay USDD + stability fee to unlock collateral; sUSDD savings at usdd.io/sa. No token or airdrop announced.',
   },
   b14g: {
     note: 'Restaking venue ($174M) on Bitcoin + CORE + Babylon Genesis. −28.5% 7-day print — the sharpest contraction on the watchlist; re-check the live TVL before any deposit. T1 on Bitcoin; T2 only if extended. C1.',
     core: 'restake once through b14g on Bitcoin and hold the receipt',
+    verified: 'b14g — verified from Babylon’s official staking guide (28 Nov 2026): unbonding takes 1,008 BTC blocks (~7 days) before withdrawal; Phase-2 stakes are slashable at 0.1%; b14g adds dual-staking (BTC + native token) with non-custodial time-locks. Flag: b14g was exploited on 31 Oct 2026 (97.05M CORE drained); contracts fixed and reopened; ~70% repaid via weekly claims. No token or airdrop announced.',
   },
 };
 
@@ -1503,6 +1526,10 @@ function buildFarm(p: SnapshotProtocol, asOf: string, rank: number, isLargest: b
     `Risk and exit: ${sk.risks.join('; ')}. No audit status is in the snapshot — check the protocol’s own audit disclosures; treat an unverified venue as higher-risk. Exit by ${sk.exit}; record the exit in the farm log with date and size.${flagText}`,
     `Protocol note (entry’s own research, Tier I): ${noteText} ${skipText}`,
   ];
+  // P3C: verified interaction detail (official docs, checked 28 Nov 2026)
+  // as an eighth step, on the 20 researched top-20 watchlist rows only.
+  // No airdrop/token allocation is ever confirmed in this step.
+  if (note?.verified) steps.push(`Verified route: ${note.verified}`);
   const ageShort = age === null ? 'tracking start unknown' : `tracked since ${monthYear(p.listed_at!)}`;
   let diff = '';
   if (isLargest) diff = ' — the largest pre-token venue in the snapshot';
@@ -1524,7 +1551,7 @@ function buildFarm(p: SnapshotProtocol, asOf: string, rank: number, isLargest: b
     verdict,
     risks: [...sk.risks],
     unknowns: unknownsExt,
-    tiers: 'VVIIIII',
+    tiers: note?.verified ? 'VVIIIIIV' : 'VVIIIII',
     fallback: sk.fallback === true,
     note: noteText,
     skip: skipText,
