@@ -12,7 +12,7 @@ a{color:#0F766E}
 .mast-sub{margin:4px 0 0;color:#4A5265;font-size:13px}
 .mast-count{font-size:13px;color:#4A5265;text-align:right}
 .mast-count b{color:#1A1E28;font-size:15px}
-.mast-nav{max-width:1200px;margin:0 auto;padding:8px 24px;display:flex;gap:20px;border-top:1px solid #D8D2C4}
+.mast-nav{max-width:1200px;margin:0 auto;padding:8px 24px;display:flex;gap:20px;flex-wrap:wrap;border-top:1px solid #D8D2C4}
 .mast-nav a{color:#4A5265;text-decoration:none;font-size:13px;font-weight:600;padding:2px 0}
 .mast-nav a.on{color:#1A1E28;border-bottom:2px solid #9A6B00}
 .mast-nav a:hover{color:#1A1E28}
@@ -31,6 +31,7 @@ a{color:#0F766E}
 .resline{font-size:13px;color:#4A5265;margin:0 0 8px}
 .resline b{color:#1A1E28}
 /* table */
+.tbl{overflow-x:auto;margin:0 0 8px}
 table{width:100%;border-collapse:collapse;background:#fff}
 thead th{position:sticky;top:0;background:#fff;text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:#4A5265;border-bottom:2px solid #1A1E28;padding:8px 10px;cursor:pointer;white-space:nowrap}
 thead th.num{text-align:right}
@@ -98,7 +99,8 @@ tr.top3 td.rk{border-left:4px solid #F5C518}
 .foot .honest{border-left:4px solid #9A6B00;padding-left:12px}
 .foot-links a{margin-right:14px}
 /* compare */
-.cmpbar{position:sticky;bottom:0;background:#1A1E28;color:#FAF7F0;padding:10px 16px;display:flex;gap:12px;align-items:center;font-size:13px}
+.cmpbar{position:sticky;bottom:0;background:#1A1E28;color:#FAF7F0;padding:10px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:13px}
+.src{word-break:break-all;font-size:12px}
 .cmpbar button{background:#F5C518;border:0;border-radius:4px;padding:6px 12px;font:inherit;font-weight:700;cursor:pointer}
 .cmpbar .clr{background:transparent;color:#FAF7F0;border:1px solid #FAF7F0;font-weight:400}
 @media(max-width:1023px){.d-grid{grid-template-columns:1fr}.hide-m{display:none}}

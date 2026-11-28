@@ -20,7 +20,9 @@ function makeEl(id) {
     value: '',
     _handlers: {},
     addEventListener(ev, fn) {
-      (this._handlers[ev] ||= []).push(fn);
+      // The real page rebuilds innerHTML on every render, so each render
+      // binds fresh listeners on fresh elements: replace, never accumulate.
+      this._handlers[ev] = [fn];
     },
     querySelectorAll() {
       return [];
@@ -43,7 +45,7 @@ const locationStub = { hash: '#/finder' };
 const windowStub = {
   _handlers: {},
   addEventListener(ev, fn) {
-    (this._handlers[ev] ||= []).push(fn);
+    this._handlers[ev] = [fn];
   },
   trigger(ev) {
     (this._handlers[ev] || []).forEach((fn) => fn());
@@ -61,6 +63,13 @@ function countRows(html) {
 function firstFit(html) {
   const m = html.match(/<td class="num"><b>([^<]+)<\/b><\/td>/);
   return m ? m[1] : null;
+}
+function firstWhy(html) {
+  const m = html.match(/<td style="font-size:13px">([^<]*)<\/td>/);
+  return m ? m[1] : null;
+}
+function countWatchTags(html) {
+  return (html.match(/WATCHLIST/g) || []).length;
 }
 function has(html, s) {
   return html.includes(s);
@@ -129,6 +138,44 @@ check('URL params: budget select shows $50–$250', has(html, '<option value="50
 check('URL params: chain select shows Ethereum', has(html, '<option value="Ethereum" selected>'));
 check('URL params: rows ranked by fit (first row 4/4 or 3.5/4)', firstFit(html) === '4/4' || firstFit(html) === '3.5/4' || firstFit(html) === '3/4', `got ${firstFit(html)}`);
 check('URL params: explanations present', has(html, 'budget $50–$250 fits C1') || has(html, 'on Ethereum'));
+
+// 7. Watchlist-only toggle (P3-4 v2): only the 40 watchlist rows are ranked.
+els.fReset.trigger('click', {});
+els.fWatch2.trigger('change', { target: { checked: true } });
+html = app.innerHTML;
+check('watchlist-only: 25 rows shown', countRows(html) === 25, `got ${countRows(html)}`);
+check('watchlist-only: all shown rows are watchlist', countWatchTags(html) === 25, `got ${countWatchTags(html)}`);
+check('watchlist-only: checkbox shows checked', has(html, '<input type="checkbox" id="fWatch2" checked>'));
+
+// 8. $0 budget ranks by research depth (P3-4 v2): the first row's Why cell
+//    names hand-researched work or a verified official site, not a generic line.
+els.fReset.trigger('click', {});
+els.fBudget.trigger('change', { target: { value: '0' } });
+html = app.innerHTML;
+check('$0 first row fit still 1/1', firstFit(html) === '1/1', `got ${firstFit(html)}`);
+check('$0 first row explains depth (researched or verified)', /hand-researched|verified live/.test(firstWhy(html) || ''), `got ${firstWhy(html)}`);
+els.fLock.trigger('change', { target: { value: 'avoid' } });
+html = app.innerHTML;
+check('$0+avoid: no contradiction strip', !has(html, 'does not apply at $0'));
+
+// 9. Empty combination: watchlist-only + a chain no watchlist row uses
+//    (Fantom, 42 rows, 0 watchlist). No row meets all constraints, the relax
+//    strip names the filters, and the table still lists best-fit rows.
+els.fReset.trigger('click', {});
+els.fWatch2.trigger('change', { target: { checked: true } });
+els.fChain2.trigger('change', { target: { value: 'Fantom' } });
+html = app.innerHTML;
+check('empty combo: relax strip appears', has(html, 'No row meets all 2'), `firstFit=${firstFit(html)}`);
+check('empty combo: rows still shown', countRows(html) === 25, `got ${countRows(html)}`);
+check('empty combo: best fit below 2/2', firstFit(html) !== '2/2', `got ${firstFit(html)}`);
+
+// 10. URL params: #/finder?watch=1&budget=0 pre-sets the watchlist toggle.
+els.fReset.trigger('click', {});
+locationStub.hash = '#/finder?watch=1&budget=0';
+windowStub.trigger('hashchange');
+html = app.innerHTML;
+check('URL params: watchlist checkbox shows checked', has(html, '<input type="checkbox" id="fWatch2" checked>'));
+check('URL params: watchlist rows only', countWatchTags(html) === 25, `got ${countWatchTags(html)}`);
 
 console.log(`finder-test: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

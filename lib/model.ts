@@ -13,6 +13,7 @@
 // (see docs/TOKEN_LAUNCH_READINESS.md); it never enters the ranking key.
 
 import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 
 // ---------------------------------------------------------------- types
 
@@ -77,6 +78,8 @@ export interface BoardRow {
   watchlist_status: string;
   watchlist_note: string | null;
   age_days: number | null;
+  source_url: string | null;
+  source_verified: boolean;
   implied_value_usd: number;
   model: {
     fit_a: number;
@@ -98,6 +101,23 @@ export interface BoardRow {
   farm_steps: string[];
 }
 
+export interface SlimFarming {
+  plan: string;
+  cost: string;
+  tx: string;
+  chains: string[];
+  cap: string;
+  capLabel: string;
+  setup: string;
+  weekly: number;
+  verdict: string;
+  risks: string[];
+  unknowns: string[];
+  tiers: string;
+  researched: boolean;
+  riskKnown: string[];
+}
+
 export interface RadarRow {
   rank: number;
   slug: string;
@@ -109,6 +129,8 @@ export interface RadarRow {
   watchlist_status: string;
   watchlist_note: string | null;
   age_days: number | null;
+  source_url: string | null;
+  source_verified: boolean;
   implied_value_usd: number;
   scenario_low_usd: number;
   scenario_high_usd: number;
@@ -120,7 +142,7 @@ export interface RadarRow {
   peer_median_multiple: number | null;
   propensity_index: number;
   confidence: string;
-  farming: FarmingInfo;
+  farming: SlimFarming;
   farm_steps: string[];
 }
 
@@ -171,6 +193,8 @@ export interface RadarData {
   board_size: number;
   peers: number;
   screen_line: { value: number; checked: string; note: string };
+  sources: { checked: string; verified: number; total: number; researched: number };
+  freshness: { as_of: string; checked: string; age_days: number; note: string };
   validation: ValidationResult;
   rows: RadarRow[];
   live: LiveRow[];
@@ -181,6 +205,21 @@ export interface RadarData {
 export const MODEL_VERSION = 'meridian-launch/1 log-log-OLS+G/A priors, propensity IRLS lambda=1.0';
 const AS_OF = '2026-11-14';
 const DAY_MS = 86_400_000;
+
+// P3-5: verified per-protocol official source links (lib/sources.json).
+// URLs as recorded by DefiLlama, each checked live on 28 Nov 2026; verified =
+// HTTP 200 with the final host equal to the recorded host. Unverified means this
+// environment could not confirm it (bot protection, redirect, timeout, or no URL
+// recorded) — never that the URL is wrong. The build is offline and deterministic:
+// this file is committed source, read at build time.
+const SOURCES: { checked: string; sources: Record<string, { url: string | null; verified: boolean }> } = (() => {
+  try {
+    return JSON.parse(readFileSync(new URL('./sources.json', import.meta.url), 'utf8'));
+  } catch {
+    return { checked: '2026-11-28', sources: {} };
+  }
+})();
+const FRESHNESS_CHECKED = SOURCES.checked;
 const FIVEFOLD_SEEDS = [
   20261114, 20261115, 20261116, 20261117, 20261118, 20261119, 20261120, 20261121, 20261122, 20261123,
   20261124, 20261125, 20261126, 20261127, 20261128, 20261129, 20261130, 20261131, 20261132, 20261133,
@@ -190,6 +229,13 @@ const FIVEFOLD_SEEDS = [
 
 function clamp(x: number, lo: number, hi: number): number {
   return x < lo ? lo : x > hi ? hi : x;
+}
+
+/** Whole days between two YYYY-MM-DD dates (UTC, deterministic, no clock). */
+function daysBetween(a: string, b: string): number {
+  const [ay, am, ad] = a.split('-').map(Number);
+  const [by, bm, bd] = b.split('-').map(Number);
+  return Math.round((Date.UTC(by!, bm! - 1, bd!) - Date.UTC(ay!, am! - 1, ad!)) / DAY_MS);
 }
 
 function median(xs: number[]): number {
@@ -1763,6 +1809,7 @@ export function buildRadar(snapshot: Snapshot, snapshotSha256: string): { board:
     if (watchlist.has(p.slug) && ws.status !== 'watchlist') {
       throw new Error(`watchlist rule: ${p.slug} is on the house watchlist but my rule says ${ws.status}`);
     }
+    const src = SOURCES.sources[p.slug] ?? { url: null, verified: false };
     const row: BoardRow = {
       rank,
       slug: p.slug,
@@ -1779,6 +1826,8 @@ export function buildRadar(snapshot: Snapshot, snapshotSha256: string): { board:
       watchlist_status: ws.status,
       watchlist_note: ws.note,
       age_days: age,
+      source_url: src.url,
+      source_verified: src.verified,
       implied_value_usd: Math.max(1, Math.round(v.base)),
       model: {
         fit_a: fit.a,
@@ -1813,6 +1862,8 @@ export function buildRadar(snapshot: Snapshot, snapshotSha256: string): { board:
     watchlist_status: r.watchlist_status,
     watchlist_note: r.watchlist_note,
     age_days: r.age_days,
+    source_url: r.source_url,
+    source_verified: r.source_verified,
     implied_value_usd: r.implied_value_usd,
     scenario_low_usd: r.model.scenario_low_usd,
     scenario_high_usd: r.model.scenario_high_usd,
@@ -1824,7 +1875,25 @@ export function buildRadar(snapshot: Snapshot, snapshotSha256: string): { board:
     peer_median_multiple: r.model.peer_median_multiple,
     propensity_index: r.model.propensity_index,
     confidence: r.model.confidence,
-    farming: r.farming,
+    // P3-8: data.js carries only the farming fields the dashboard reads.
+    // note/skip (duplicated in step 7), nChains, zero, gas and camp stay in
+    // board.json, the record — dropping them here shrinks data.js ~13%.
+    farming: {
+      plan: r.farming.plan,
+      cost: r.farming.cost,
+      tx: r.farming.tx,
+      chains: [...r.farming.chains],
+      cap: r.farming.cap,
+      capLabel: r.farming.capLabel,
+      setup: r.farming.setup,
+      weekly: r.farming.weekly,
+      verdict: r.farming.verdict,
+      risks: [...r.farming.risks],
+      unknowns: [...r.farming.unknowns],
+      tiers: r.farming.tiers,
+      researched: r.farming.researched,
+      riskKnown: [...r.farming.riskKnown],
+    },
     farm_steps: r.farm_steps,
   }));
 
@@ -1868,6 +1937,18 @@ export function buildRadar(snapshot: Snapshot, snapshotSha256: string): { board:
       value: 0.94581,
       checked: '2026-11-28',
       note: 'Dev-ladder screen line (place 40 interval low), public leaderboard, checked 28 Nov 2026. The dev rate is not the final-heat rate.',
+    },
+    sources: {
+      checked: SOURCES.checked,
+      verified: board.filter((r) => r.source_verified).length,
+      total: board.filter((r) => r.source_url !== null).length,
+      researched: new Set([...snapshot.watchlist, ...board.slice(0, 100).map((r) => r.slug)]).size,
+    },
+    freshness: {
+      as_of: snapshot.as_of,
+      checked: FRESHNESS_CHECKED,
+      age_days: daysBetween(snapshot.as_of, FRESHNESS_CHECKED),
+      note: 'Frozen snapshot: every figure on this board is as of 14 Nov 2026 and is historical, not live. Re-check live figures before acting.',
     },
     validation,
     rows,

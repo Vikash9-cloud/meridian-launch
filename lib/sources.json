@@ -1,0 +1,454 @@
+{
+ "checked": "2026-11-28",
+ "method": "URL as recorded by DefiLlama; verified = live fetch returned HTTP 200 with the final host equal to the recorded host. Unverified means this environment could not confirm it (bot protection, redirect, timeout or no URL recorded) — not that the URL is wrong.",
+ "sources": {
+  "bybit": {
+   "url": "https://www.bybit.com",
+   "verified": true
+  },
+  "bitfinex": {
+   "url": "https://www.bitfinex.com",
+   "verified": true
+  },
+  "binance-staked-eth": {
+   "url": "https://www.binance.com/en/wbeth",
+   "verified": false
+  },
+  "robinhood": {
+   "url": "https://robinhood.com",
+   "verified": true
+  },
+  "bitget": {
+   "url": "https://www.bitget.com",
+   "verified": true
+  },
+  "coinbase-bridge": {
+   "url": "https://help.coinbase.com/en/exchange/crypto-transfers/wrapped-assets",
+   "verified": false
+  },
+  "wbtc": {
+   "url": "https://wbtc.network/",
+   "verified": true
+  },
+  "htx": {
+   "url": "https://www.htx.com/",
+   "verified": true
+  },
+  "bitstamp": {
+   "url": "https://www.bitstamp.net",
+   "verified": true
+  },
+  "binance-bitcoin": {
+   "url": "https://www.binance.com/en/collateral-btokens",
+   "verified": false
+  },
+  "deribit": {
+   "url": "https://www.deribit.com",
+   "verified": true
+  },
+  "usdt0": {
+   "url": "https://usdt0.to",
+   "verified": true
+  },
+  "gemini": {
+   "url": "https://www.gemini.com",
+   "verified": true
+  },
+  "kucoin": {
+   "url": "https://www.kucoin.com",
+   "verified": true
+  },
+  "steakhouse-financial": {
+   "url": "https://www.steakhouse.financial/",
+   "verified": true
+  },
+  "sentora-curator": {
+   "url": "https://sentora.com/",
+   "verified": true
+  },
+  "crypto-com": {
+   "url": "https://crypto.com",
+   "verified": true
+  },
+  "base-bridge": {
+   "url": "https://docs.base.org/base-chain/network-information/bridges-mainnet",
+   "verified": true
+  },
+  "gauntlet": {
+   "url": "https://www.gauntlet.xyz",
+   "verified": true
+  },
+  "veda": {
+   "url": "https://veda.tech",
+   "verified": true
+  },
+  "hashkey-exchange": {
+   "url": "https://www.hashkey.com",
+   "verified": true
+  },
+  "ccip": {
+   "url": "https://chain.link/cross-chain",
+   "verified": true
+  },
+  "usdd": {
+   "url": "https://usdd.io/",
+   "verified": true
+  },
+  "binance-staked-sol": {
+   "url": "https://www.binance.com/en/solana-staking",
+   "verified": false
+  },
+  "unit": {
+   "url": "https://hyperunit.xyz/deposit",
+   "verified": true
+  },
+  "aster-bridge": {
+   "url": "https://www.asterdex.com",
+   "verified": true
+  },
+  "liquid-collective": {
+   "url": "https://liquidcollective.io",
+   "verified": true
+  },
+  "kraken-bitcoin": {
+   "url": "https://www.kraken.com/kbtc",
+   "verified": true
+  },
+  "function-fbtc": {
+   "url": "https://www.fxn.xyz",
+   "verified": true
+  },
+  "upshift": {
+   "url": "https://app.upshift.finance",
+   "verified": true
+  },
+  "bingx": {
+   "url": "https://bingx.com",
+   "verified": true
+  },
+  "korbit": {
+   "url": "https://korbit.co.kr",
+   "verified": false
+  },
+  "poloniex": {
+   "url": "https://www.poloniex.com/",
+   "verified": true
+  },
+  "coinbase-wrapped-staked-eth": {
+   "url": "https://www.coinbase.com/price/coinbase-wrapped-staked-eth",
+   "verified": false
+  },
+  "polymarket-international": {
+   "url": "https://polymarket.com",
+   "verified": true
+  },
+  "osl-exchange": {
+   "url": "https://www.osl.com/en",
+   "verified": true
+  },
+  "indodax": {
+   "url": "https://indodax.com/",
+   "verified": true
+  },
+  "cian-yield-layer": {
+   "url": "https://yieldlayer.cian.app/vaults/0xB13aa2d0345b0439b064f26B82D8dCf3f508775d?chainId=1&utm_source=TPFDZE",
+   "verified": true
+  },
+  "bitunix": {
+   "url": "https://www.bitunix.com",
+   "verified": true
+  },
+  "symbiotic": {
+   "url": "https://symbiotic.fi",
+   "verified": true
+  },
+  "robinhood-chain-bridge": {
+   "url": "https://robinhood.com/us/en/chain/",
+   "verified": true
+  },
+  "onre": {
+   "url": "https://app.onre.finance",
+   "verified": true
+  },
+  "nonce-capital": {
+   "url": "https://nonce-capital.xyz/",
+   "verified": true
+  },
+  "opentrade": {
+   "url": "https://www.opentrade.io",
+   "verified": true
+  },
+  "bitvavo": {
+   "url": "https://bitvavo.com/en",
+   "verified": false
+  },
+  "tonstakers-lsd": {
+   "url": "https://tonstakers.com",
+   "verified": true
+  },
+  "rocketswap-anubis-v2": {
+   "url": null,
+   "verified": false
+  },
+  "hive-protocol": {
+   "url": "https://hive.bsquared.network/",
+   "verified": false
+  },
+  "plume-vaults": {
+   "url": "https://app.plume.org/vaults",
+   "verified": true
+  },
+  "bittensor-dtao": {
+   "url": "https://bittensor.com",
+   "verified": true
+  },
+  "rockawayx": {
+   "url": "https://rockawayx.com/",
+   "verified": true
+  },
+  "hyperithm": {
+   "url": "https://www.hyperithm.com",
+   "verified": true
+  },
+  "figure-markets-prime": {
+   "url": "https://www.figure.com/crypto-backed-loan/",
+   "verified": true
+  },
+  "bitfi-basis": {
+   "url": "https://www.bitfi.one",
+   "verified": true
+  },
+  "forward-industries-sol": {
+   "url": "https://www.forwardindustries.com/",
+   "verified": true
+  },
+  "defi-saver-asset-management": {
+   "url": "https://defisaver.com/",
+   "verified": true
+  },
+  "world-chain-bridge": {
+   "url": "https://world.org/",
+   "verified": true
+  },
+  "k3-capital": {
+   "url": "https://k3.capital",
+   "verified": true
+  },
+  "nexus-btc": {
+   "url": "https://www.bit.com/",
+   "verified": true
+  },
+  "gtbtc": {
+   "url": "https://www.gate.com/staking/BTC",
+   "verified": false
+  },
+  "stacks-sbtc": {
+   "url": "https://docs.stacks.co/more-guides/sbtc",
+   "verified": true
+  },
+  "mellow-core": {
+   "url": "https://app.mellow.finance/vaults",
+   "verified": false
+  },
+  "lightning-network": {
+   "url": "https://lightning.network/",
+   "verified": true
+  },
+  "lagoon": {
+   "url": "https://lagoon.finance",
+   "verified": true
+  },
+  "lofty": {
+   "url": "https://www.lofty.ai",
+   "verified": true
+  },
+  "aera-v3": {
+   "url": "https://www.aera.finance",
+   "verified": true
+  },
+  "b14g": {
+   "url": "https://www.b14g.xyz/",
+   "verified": true
+  },
+  "linea-bridge": {
+   "url": "https://bridge.linea.build",
+   "verified": false
+  },
+  "clearstar": {
+   "url": "https://clearstar.xyz",
+   "verified": true
+  },
+  "dfdv-staked-sol": {
+   "url": "https://defidevcorp.com/?tab=dfdvSOLcom",
+   "verified": true
+  },
+  "r25": {
+   "url": "https://www.r25.xyz/",
+   "verified": true
+  },
+  "sthype": {
+   "url": "https://app.valantis.xyz",
+   "verified": true
+  },
+  "jpool": {
+   "url": "https://app.jpool.one",
+   "verified": true
+  },
+  "exsat-staking-btc": {
+   "url": "https://exsat.network/app/bridge",
+   "verified": true
+  },
+  "figure-markets-exchange": {
+   "url": "https://www.figuremarkets.com/crypto-exchange/",
+   "verified": true
+  },
+  "fassets": {
+   "url": "https://fassets.au.cc/",
+   "verified": true
+  },
+  "curvance": {
+   "url": "https://app.curvance.com",
+   "verified": true
+  },
+  "pionex": {
+   "url": "https://www.pionex.com/en",
+   "verified": false
+  },
+  "bybit-staked-sol": {
+   "url": "https://www.bybit.com/en/web3/staking/BybitSOL",
+   "verified": true
+  },
+  "saturn": {
+   "url": "https://app.saturn.credit/",
+   "verified": true
+  },
+  "phantom-sol": {
+   "url": "https://phantom.com/",
+   "verified": true
+  },
+  "ourbit": {
+   "url": "https://www.ourbit.com",
+   "verified": true
+  },
+  "coindcx": {
+   "url": "https://coindcx.com",
+   "verified": false
+  },
+  "helius-staked-sol": {
+   "url": "https://www.helius.dev",
+   "verified": true
+  },
+  "galaxy-curation": {
+   "url": "https://www.galaxy.com/",
+   "verified": true
+  },
+  "extended-perps": {
+   "url": "https://app.extended.exchange",
+   "verified": true
+  },
+  "stackingdao": {
+   "url": "https://app.stackingdao.com",
+   "verified": true
+  },
+  "tydro": {
+   "url": "https://tydro.com/",
+   "verified": true
+  },
+  "bitrue": {
+   "url": "https://www.bitrue.com",
+   "verified": true
+  },
+  "doppler-finance": {
+   "url": "https://app.doppler.finance",
+   "verified": true
+  },
+  "theo-network-thusd": {
+   "url": "https://app.theo.xyz/",
+   "verified": false
+  },
+  "blofin": {
+   "url": "https://blofin.com",
+   "verified": false
+  },
+  "avant-avusd": {
+   "url": "https://app.avantprotocol.com/products",
+   "verified": true
+  },
+  "armitage-by-wintermute": {
+   "url": "https://armitage.wintermute.com",
+   "verified": true
+  },
+  "bitget-bgbtc": {
+   "url": "https://www.bitget.com/",
+   "verified": true
+  },
+  "ember": {
+   "url": "https://ember.so/",
+   "verified": true
+  },
+  "valr": {
+   "url": "https://valr.com/",
+   "verified": true
+  },
+  "ipor-fusion": {
+   "url": "https://app.ipor.io/fusion",
+   "verified": true
+  },
+  "zksync-era-txbridge": {
+   "url": null,
+   "verified": false
+  },
+  "shift-defi": {
+   "url": "https://shiftdefi.com/",
+   "verified": false
+  },
+  "valos": {
+   "url": "https://valos.io/",
+   "verified": true
+  },
+  "infinifi": {
+   "url": "https://infinifi.xyz",
+   "verified": false
+  },
+  "noble": {
+   "url": "https://www.noble.xyz",
+   "verified": true
+  },
+  "reti-pooling": {
+   "url": "https://reti.nodely.io/",
+   "verified": true
+  },
+  "tori-finance": {
+   "url": "https://tori.finance/",
+   "verified": true
+  },
+  "keyrock": {
+   "url": "https://keyrock.com/",
+   "verified": true
+  },
+  "gami-labs": {
+   "url": "https://gamilabs.io/",
+   "verified": true
+  },
+  "tulipa-capital": {
+   "url": "https://www.tulipa.capital",
+   "verified": true
+  },
+  "axis": {
+   "url": "https://axis.to",
+   "verified": true
+  },
+  "yuzu-money": {
+   "url": "https://app.yuzu.money",
+   "verified": true
+  },
+  "firelight": {
+   "url": "https://firelight.finance/",
+   "verified": true
+  },
+  "mezo-earn": {
+   "url": "https://mezo.org/earn/lock",
+   "verified": true
+  }
+ }
+}
