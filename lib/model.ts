@@ -55,6 +55,10 @@ export interface FarmingInfo {
   unknowns: string[];
   tiers: string;
   fallback: boolean;
+  note: string;
+  skip: string;
+  researched: boolean;
+  riskKnown: string[];
 }
 
 export interface BoardRow {
@@ -1120,6 +1124,240 @@ const FALLBACK: Skeleton = {
   fallback: true,
 };
 
+// ---------------------------------------------------------------- protocol notes (P3-1)
+//
+// Hand-written research notes for the 40 watchlist protocols, from the
+// per-protocol review in docs/FARMING_ENGINE.md §5 plus each row's own
+// snapshot figures (TVL, chains, age, 7-day print). Every claim is either
+// a snapshot fact (Tier V) or the entry's own guidance (Tier I); nothing
+// here names a campaign, points programme, gas figure in $, APY, reward or
+// launch date. Non-watchlist rows get a computed brief instead (noteFor).
+// `core` replaces the category skeleton's core action for that slug only.
+
+interface ProtocolNote {
+  note: string;
+  core: string;
+}
+
+const PROTOCOL_NOTES: Record<string, ProtocolNote> = {
+  'steakhouse-financial': {
+    note: 'Largest pre-token venue in the snapshot ($2.75B TVL) and the top watchlist row by implied value. First chain Base; 11 chains named. Tracked since 20 May 2025 — a shared tracking date with five other curators.',
+    core: 'deposit one test position into a single Steakhouse-curated vault on Base and hold it; do not rotate vaults weekly',
+  },
+  gauntlet: {
+    note: 'Second-largest Risk Curator ($1.58B) and the widest-chain curator on the watchlist (14 chains, Base first). Tracked since 20 May 2025 (shared date).',
+    core: 'deposit one test position into a single Gauntlet-curated vault on Base and hold it; do not rotate vaults weekly',
+  },
+  'nonce-capital': {
+    note: 'Youngest Risk Curator on the watchlist: 45 days tracked at 14 Nov 2026 (listed 30 Sep 2026). $514M TVL does not earn C2 — the 180-day leg fails, so this is C1.',
+    core: 'deposit one test position into a single Nonce-curated vault on Ethereum and hold it; do not rotate vaults weekly',
+  },
+  rockawayx: {
+    note: '$293M curator across 10 chains, Ethereum first. Tracked since 26 Mar 2026 (231 days) — old enough for C2 on scale and age.',
+    core: 'deposit one test position into a single RockawayX-curated vault on Ethereum and hold it; do not rotate vaults weekly',
+  },
+  hyperithm: {
+    note: '$222M curator, 10 chains, Monad first. Tracked since 20 May 2025 (shared date with five other curators).',
+    core: 'deposit one test position into a single Hyperithm-curated vault on Monad and hold it; do not rotate vaults weekly',
+  },
+  'k3-capital': {
+    note: '$208M curator, 9 chains, Monad first. Tracked since 20 May 2025 (shared date). C2 on scale and age.',
+    core: 'deposit one test position into a single K3-curated vault on Monad and hold it; do not rotate vaults weekly',
+  },
+  'galaxy-curation': {
+    note: '$130M curator, 3 chains (Arc first). +11.2% 7-day print — the strongest among the curators; one print, not a trend. C1.',
+    core: 'deposit one test position into a single Galaxy-curated vault on Arc and hold it; do not rotate vaults weekly',
+  },
+  'armitage-by-wintermute': {
+    note: 'Single-chain curator (Ethereum only) at $103M — no extension paragraph. The plan starts from the snapshot, not the brand name.',
+    core: 'deposit one test position into a single Armitage-curated vault on Ethereum and hold it; do not rotate vaults weekly',
+  },
+  keyrock: {
+    note: '$83M curator on Arc + Ethereum, 2 chains. Listed 2 Sep 2026 — 73 days tracked, early-stage. C1.',
+    core: 'deposit one test position into a single Keyrock-curated vault on Arc and hold it; do not rotate vaults weekly',
+  },
+  clearstar: {
+    note: '$162M curator, 11 chains, Flare first. −10.1% 7-day print. Tracked since 20 May 2025 (shared date). $162M fails the $200M C2 leg — C1.',
+    core: 'deposit one test position into a single Clearstar-curated vault on Flare and hold it; do not rotate vaults weekly',
+  },
+  'gami-labs': {
+    note: '$63M curator, 7 chains, Stellar first. Listed 29 May 2026 (169 days) — just under the 180-day C2 leg, so C1. +9.0% 7-day print.',
+    core: 'deposit one test position into a single Gami-curated vault on Stellar and hold it; do not rotate vaults weekly',
+  },
+  'tulipa-capital': {
+    note: 'Smallest curator on the watchlist ($52M), 8 chains, Ethereum first. Tracked since 20 May 2025 (shared date). C1.',
+    core: 'deposit one test position into a single Tulipa-curated vault on Ethereum and hold it; do not rotate vaults weekly',
+  },
+  onre: {
+    note: 'Solana-only RWA vault ($309M). RWA means eligibility/KYC gates are likely — confirm on the docs; C3 research-only until eligible (conditional C2).',
+    core: 'deposit one test position into an OnRe RWA vault on Solana and hold it — only if eligible on the docs',
+  },
+  opentrade: {
+    note: 'RWA vault ($242M) on Avalanche + Ethereum + Plume Mainnet — Plume Mainnet is the RWA-native chain option. C3 research-only until eligible (conditional C2).',
+    core: 'deposit one test position into an OpenTrade RWA vault on Avalanche and hold it — only if eligible on the docs',
+  },
+  'plume-vaults': {
+    note: 'RWA vaults ($212M) across 5 chains with Plume Mainnet second-named. C3 research-only until eligible (conditional C2).',
+    core: 'deposit one test position into a Plume RWA vault on Ethereum and hold it — only if eligible on the docs',
+  },
+  r25: {
+    note: 'RWA ($198M) on Pharos + Sui, both chains named (Sui as the extension). 199 days tracked — recently tracked. C3 research-only until eligible (conditional C1).',
+    core: 'deposit one test position into an R25 RWA vault on Pharos and hold it — only if eligible on the docs',
+  },
+  valos: {
+    note: 'Monad-only RWA ($106M), 113 days tracked — recently tracked. C3 research-only until eligible (conditional C1).',
+    core: 'deposit one test position into a Valos RWA vault on Monad and hold it — only if eligible on the docs',
+  },
+  lofty: {
+    note: 'Oldest watchlist row: tracked since 4 Aug 2022 (4+ years), Algorand-only RWA at $101M. Longevity is context, not a quality claim. C3 research-only until eligible (conditional C1).',
+    core: 'deposit one test position into a Lofty RWA product on Algorand and hold it — only if eligible on the docs',
+  },
+  ember: {
+    note: 'RWA ($90M) across 6 chains, Ethereum first. 423 days tracked — stated plainly, not flagged as recent. C3 research-only until eligible (conditional C1).',
+    core: 'deposit one test position into an Ember RWA vault on Ethereum and hold it — only if eligible on the docs',
+  },
+  veda: {
+    note: '$1.56B allocator across 13 chains — first-named chain is Ink (unusual; name it exactly, not Ethereum). C2 on scale and age. Allocator strategies change under you.',
+    core: 'deposit one test position into a Veda allocator vault on Ink and hold it; check the published strategy list, not the snapshot',
+  },
+  upshift: {
+    note: '$499M allocator, 15 chains, Ethereum first, with Stellar/Flare/Monad in the extension list. C2 on scale and age.',
+    core: 'deposit one test position into an Upshift allocator vault on Ethereum and hold it; check the published strategy list, not the snapshot',
+  },
+  lagoon: {
+    note: 'Widest-chain watchlist row: 23 chains, Ethereum first. $151M fails the $200M C2 leg — C1. T1 on one chain; the multi-chain extension is T3, not T2.',
+    core: 'deposit one test position into a Lagoon allocator vault on Ethereum and hold it; check the published strategy list, not the snapshot',
+  },
+  curvance: {
+    note: 'Lending on Monad only ($136M), 352 days tracked, +0.7% 7-day print. Supply is the core step; borrowing is an optional higher-risk T2 extension, not the default.',
+    core: 'supply one asset to a Curvance lending market on Monad and hold the supply position',
+  },
+  tydro: {
+    note: 'Lending on Ink only ($111M), 394 days tracked, −4.9% 7-day print. Supply is the core step; borrowing is an optional higher-risk T2 extension.',
+    core: 'supply one asset to a Tydro lending market on Ink and hold the supply position',
+  },
+  axis: {
+    note: 'Basis-trading vault ($70M) on Ethereum, listed 20 Aug 2026 — young. Returns depend on funding rates, which are not in the snapshot; do not assume a rate.',
+    core: 'deposit one test position into the Axis strategy vault on Ethereum and hold it',
+  },
+  'tori-finance': {
+    note: 'Basis-trading vault ($77M) on Ethereum, listed 24 Jun 2026 — young. Funding-rate variability is the key question; do not assume a rate.',
+    core: 'deposit one test position into the Tori strategy vault on Ethereum and hold it',
+  },
+  'hive-protocol': {
+    note: 'A chain, not a dApp ($199M, BSquared only). The route is to use the chain — hold/bridge the native asset and use a native venue — not to deposit into a vault. No staking or vault product is invented.',
+    core: 'use the Hive chain: hold the native asset on BSquared and use a native venue once',
+  },
+  noble: {
+    note: 'A chain ($83M, Noble only) with tracking start unknown in the snapshot — stated, not guessed. Use the chain; do not invent a vault product.',
+    core: 'use the Noble chain: hold the native asset and use a native venue once',
+  },
+  infinifi: {
+    note: 'Yield vault ($71M) on Ethereum + Monad + Base. Yield rate and source are not in the snapshot; do not assume a rate.',
+    core: 'deposit one test position into an infiniFi yield vault on Ethereum and hold it',
+  },
+  'yuzu-money': {
+    note: 'Yield vault ($57M) on Plasma + Monad + Ethereum, listed 14 Nov 2025 — exactly 365 days before the snapshot date. Yield rate and source unknown.',
+    core: 'deposit one test position into a Yuzu yield vault on Plasma and hold it',
+  },
+  'bittensor-dtao': {
+    note: 'DEX on Bittensor ($376M, single non-EVM chain). Listed 19 Sep 2026 — 56 days tracked, the second-youngest watchlist row — so C1, not C2, despite $376M TVL. Pool composition and impermanent loss depend on the live pools.',
+    core: 'provide liquidity to one Bittensor dTAO pool on Bittensor and hold the position',
+  },
+  'doppler-finance': {
+    note: 'CeDeFi venue ($93M) on Ripple + Ethereum. Custody is the central question: confirm what is custodial vs on-chain on the docs. C1, research-first.',
+    core: 'deposit one test position into the Doppler Finance product on Ripple and hold it',
+  },
+  firelight: {
+    note: 'Insurance/cover product ($51M) on Flare — the smallest watchlist TVL. Establish first whether the product sells cover or takes cover capital; the snapshot cannot say. C1, research-heavy.',
+    core: 'establish whether Firelight sells cover or takes cover capital, then take one side only on Flare',
+  },
+  'lightning-network': {
+    note: 'A payments network ($218M, Bitcoin), not a vault — tracking start unknown. The interaction is channel opening and liquidity management, not a deposit. T2, C1 (age unknown, so the C2 age leg cannot be satisfied).',
+    core: 'open a Lightning channel on Bitcoin, fund it once, and manage its liquidity',
+  },
+  'mezo-earn': {
+    note: 'Governance-incentive flow ($54M) on Mezo only. Take the exact mechanism from the protocol’s docs (voting, staking for incentives, or similar); do not assume a mechanism from the category name.',
+    core: 'participate once in the Mezo Earn incentive/governance flow the protocol publishes, on Mezo',
+  },
+  'reti-pooling': {
+    note: 'Pooled staking ($65M) on Algorand only. Reward rate, pool fee and unbonding period are not in the snapshot — confirm on the docs.',
+    core: 'delegate or deposit into the Reti Pool on Algorand and hold the position',
+  },
+  saturn: {
+    note: 'Stablecoin wrapper ($154M) on Ethereum + Monad + Binance. Wrapper value tracks the underlying stablecoin; peg/issuer/collateral questions are the risk check.',
+    core: 'wrap and hold the wrapped asset once through Saturn on Ethereum',
+  },
+  symbiotic: {
+    note: 'Collateral market ($254M) on Ethereum, listed 11 Jun 2024. Whether collateral can be slashed, and on what terms, is not in the snapshot — confirm before depositing. T1/C2.',
+    core: 'deposit collateral into a Symbiotic market on Ethereum and hold it',
+  },
+  usdd: {
+    note: 'CDP/stablecoin protocol ($1.06B) on Tron first + Ethereum + Binance, 611 days tracked. Holding the stablecoin is the default core step; minting is a separate higher-risk T2 variant. Exit order: repay minted stablecoin first, then withdraw collateral.',
+    core: 'hold the USDD stablecoin in the venue’s product on Tron',
+  },
+  b14g: {
+    note: 'Restaking venue ($174M) on Bitcoin + CORE + Babylon Genesis. −28.5% 7-day print — the sharpest contraction on the watchlist; re-check the live TVL before any deposit. T1 on Bitcoin; T2 only if extended. C1.',
+    core: 'restake once through b14g on Bitcoin and hold the receipt',
+  },
+};
+
+/** Category-specific unknowns (Tier U) appended to the generic four. */
+const CATEGORY_UNKNOWNS: Record<string, string[]> = {
+  Restaking: ['slashing terms', 'unbonding period'],
+  'Liquid Restaking': ['slashing terms', 'receipt-token peg', 'unbonding period'],
+  'Restaked BTC': ['slashing terms', 'custody/bridge risk: who holds the BTC?', 'unbonding period'],
+  'Liquid Staking': ['receipt-token peg', 'unbonding period'],
+  'Stablecoin Wrapper': ['peg/backing', 'redemption terms'],
+  'Stablecoin Issuer': ['peg/backing', 'redemption terms'],
+  'Algo-Stables': ['peg/backing', 'redemption terms'],
+  'Dual-Token Stablecoin': ['peg/backing', 'redemption terms'],
+  CDP: ['peg/backing', 'collateralisation terms', 'liquidation terms'],
+  Lending: ['liquidation terms', 'borrowing cost'],
+  Derivatives: ['liquidation terms', 'funding-rate variability'],
+  'Leveraged Farming': ['liquidation risk', 'borrowing cost'],
+  'Risk Curators': ['strategy-change risk', 'manager permissions'],
+  'Onchain Capital Allocator': ['strategy-change risk', 'manager permissions'],
+  'Yield Aggregator': ['strategy-change risk', 'aggregator fee'],
+  'Liquidity Manager': ['strategy-change risk', 'manager permissions'],
+  RWA: ['eligibility/KYC gate', 'issuer/custody', 'redemption terms'],
+  CEX: ['custody split', 'account/KYC gate', 'withdrawal terms'],
+  CeDeFi: ['custody split', 'account/KYC gate', 'withdrawal terms'],
+  Bridge: ['bridge delay and fee', 'destination-chain risk'],
+  'Canonical Bridge': ['bridge delay and fee', 'destination-chain risk'],
+  'Cross Chain Bridge': ['bridge delay and fee on every hop', 'destination-chain risk'],
+  Launchpad: ['eligibility gate', 'allocation terms'],
+  'OTC Marketplace': ['counterparty risk', 'settlement terms'],
+  Insurance: ['cover terms', 'payout conditions'],
+  'Prediction Market': ['resolution rules'],
+  'Token Locker': ['lockup schedule'],
+  Payments: ['channel liquidity'],
+  Chain: ['chain/bridge risk'],
+  'Governance Incentives': ['incentive mechanism'],
+  'AI Agents': ['framework terms'],
+  'Decentralized AI': ['framework terms'],
+  Indexes: ['index composition', 'rebalance rules'],
+  Options: ['expiry/liquidity terms'],
+  'Options Vault': ['expiry/liquidity terms'],
+  'Interest Rate Derivatives': ['rate terms'],
+  Synthetics: ['collateralisation terms'],
+  Farm: ['rate/yield source'],
+  Yield: ['rate/yield source'],
+  'Basis Trading': ['rate/yield source'],
+  'Collateral Markets': ['slashing terms', 'collateral terms'],
+  'Collateral Management': ['slashing terms', 'collateral terms'],
+  DOR: ['product terms'],
+  'Reserve Currency': ['reserve backing', 'redemption terms'],
+  Privacy: ['compliance/region gate', 'anonymity-set size'],
+  'Decentralized BTC': ['custody/bridge risk: who holds the BTC?', 'redemption terms'],
+  'Anchor BTC': ['custody/bridge risk: who holds the BTC?', 'redemption terms'],
+  'Staking Pool': ['reward rate', 'pool fee', 'unbonding period'],
+  'Crypto Card Issuer': ['issuer/KYC gate', 'region gate', 'card terms and fees'],
+  'NFT Marketplace': ['floor-price risk', 'royalty terms'],
+  'CDP Manager': ['liquidation risk', 'collateralisation terms'],
+  'Uncollateralized Lending': ['credit terms', 'eligibility gate', 'repayment terms'],
+};
+
 const BANNED_PHRASES = [
   'guaranteed', 'will receive', 'free money', 'risk-free', 'apy', 'tge',
   'multi-wallet', 'second wallet', 'minimum deposit $', 'airdrop on',
@@ -1132,8 +1370,10 @@ function chainList(p: SnapshotProtocol): string {
   return `${p.chains.slice(0, 3).join(', ')} and ${p.chains.length - 3} more`;
 }
 
-function buildFarm(p: SnapshotProtocol, asOf: string, rank: number, isLargest: boolean, isOldestWatchlist: boolean, watchlist: Set<string>): { steps: string[]; farming: FarmingInfo } {
+function buildFarm(p: SnapshotProtocol, asOf: string, rank: number, isLargest: boolean, isOldestWatchlist: boolean, watchlist: Set<string>, peerN: number): { steps: string[]; farming: FarmingInfo } {
   const sk = SKELETONS[p.category ?? ''] ?? FALLBACK;
+  const note = PROTOCOL_NOTES[p.slug];
+  const core = note?.core ?? sk.core;
   const age = ageDays(p, asOf);
   const firstChain = p.chains[0] ?? 'the chain named in the snapshot';
   const tvl = fmtMoney(p.tvl_usd);
@@ -1172,13 +1412,50 @@ function buildFarm(p: SnapshotProtocol, asOf: string, rank: number, isLargest: b
     flags.push('tracked since 20 May 2025 — a shared tracking date with five other curators in this snapshot');
   }
   const flagText = flags.length > 0 ? ` ${flags.join('; ')}.` : '';
+  // P3-1: per-protocol research note (hand note for the 40 watchlist rows,
+  // computed signals brief otherwise), explicit skip conditions, and a
+  // structured risk register (known indicators vs unknowns). All signals are
+  // snapshot facts (Tier V); the note and skip text are the entry's own
+  // guidance (Tier I), labelled as such in the dashboard.
+  const researched = note !== undefined;
+  const signals: string[] = [];
+  if (age === null) signals.push('tracking start unknown in the snapshot');
+  else if (age < 200) signals.push(`recently tracked (${age} days) — early-stage`);
+  if (p.change_7d !== null && p.change_7d <= -25) signals.push(`TVL fell ${Math.abs(p.change_7d).toFixed(1)}% in the 7 days to 14 Nov 2026 — one print, not a trend`);
+  if (p.change_7d !== null && p.change_7d >= 100) signals.push(`TVL rose ${p.change_7d.toFixed(1)}% in 7 days — one print; re-check the live figure`);
+  if (p.chains.length === 1) signals.push(`single chain (${firstChain}) — no chain diversification in the snapshot`);
+  if (peerN === 0) signals.push('no same-category peers with a market cap — the global multiple is used');
+  const noteText = researched
+    ? note!.note
+    : `${p.name} (${tvl} TVL) — signals from this protocol's snapshot row: ${signals.length > 0 ? signals.join('; ') : 'no risk flag fired'}; ${p.chains.length} chain${p.chains.length === 1 ? '' : 's'} (${chainList(p)}); capital band ${capLabel}; cost ${cost}.`;
+  const skipClauses: string[] = [];
+  if (isRwa) skipClauses.push('eligibility/KYC gates you out — stay research-only');
+  if (p.category === 'CEX') skipClauses.push('the venue is purely custodial with no on-chain product');
+  if (isLightning) skipClauses.push('you cannot run or fund a channel');
+  if (p.category === 'Launchpad' || p.category === 'OTC Marketplace' || p.category === 'Uncollateralized Lending') skipClauses.push('the opportunity is gated or invite-only');
+  if (age === null) skipClauses.push('you need a known tracking history');
+  else if (age < 200) skipClauses.push('you want only long-tracked venues');
+  if (p.change_7d !== null && p.change_7d <= -25) skipClauses.push('the live TVL has fallen further since the snapshot');
+  const skipText = `Skip if ${[...skipClauses, 'the docs give no clear participation route, or the live figures no longer match the snapshot'].join('; ')}.`;
+  const riskKnown: string[] = [];
+  if (p.change_7d !== null && p.change_7d <= -25) riskKnown.push(`TVL fell ${Math.abs(p.change_7d).toFixed(1)}% in the 7 days to 14 Nov 2026 — one print, not a trend; re-check the live TVL before any deposit`);
+  if (p.change_7d !== null && p.change_7d >= 100) riskKnown.push(`TVL rose ${p.change_7d.toFixed(1)}% in 7 days — one print; re-check the live figure before acting`);
+  if (age === null) riskKnown.push('Tracking start unknown in the snapshot — age-based maturity cannot be checked');
+  else if (age < 200) riskKnown.push(`Recently tracked (${age} days at 14 Nov 2026) — early-stage; treat as unproven`);
+  if (p.chains.length === 1) riskKnown.push(`Single chain (${firstChain}) — no chain diversification in the snapshot`);
+  if (peerN === 0) riskKnown.push('No same-category peers with a market cap — the valuation falls back to the global multiple');
+  if (p.category === 'CEX') riskKnown.push('Custody: funds sit with the venue, not in your wallet');
+  if (isRwa) riskKnown.push('Eligibility/KYC gate likely — confirm on the protocol’s own docs before assuming participation');
+  if (riskKnown.length === 0) riskKnown.push('No snapshot risk flag fired — absence of a flag is not evidence of safety.');
+  const unknownsExt = [...new Set([...['campaign/points existence', 'gas cost in $', 'lockup/withdrawal terms', 'audit status'], ...(CATEGORY_UNKNOWNS[p.category ?? ''] ?? [])])];
   const steps: string[] = [
     `Research first ($0): confirm ${p.name}’s live ${sk.docsNoun} on its own docs. ${p.category ?? 'Uncategorised'} protocol, ${tvl} TVL at 14 Nov 2026, ${agePhrase}. Log the figures.`,
     `Track it ($0): record TVL, the ${chg} 7-day print (one print, not a trend) and the ${p.chains.length} named chain${p.chains.length === 1 ? '' : 's'} (${chainList(p)}) in your farm log. Re-check the live figures before depositing; the snapshot is frozen at 14 Nov 2026.${p.change_7d !== null && p.change_7d <= -25 ? ' Re-check the live TVL first — see the contraction note.' : ''}`,
     `Set up (${sk.setup} min, entry estimate): use one wallet on ${firstChain}, the first chain named in the snapshot. Hold ${sk.asset} — confirm it on the docs — plus ${firstChain} native asset for fees. Gas cost in $: unknown.`,
-    `Core action — ${loadLabel}: ${sk.core} ${capPhrase}. Campaign/points: unknown — do not assume one exists.${p.category === 'CDP' ? ' Minting is a separate, higher-risk T2 variant (approve, deposit, mint, repay) — not the default.' : ''}${p.category === 'Lending' ? ' Borrowing is an optional, higher-risk T2 extension — not the default; liquidation terms are unknown.' : ''}${isRwa ? ' Confirm eligibility and any KYC/region gate on the protocol’s own docs before assuming you can participate; if gated, stay at C0 research-only.' : ''}`,
+    `Core action — ${loadLabel}: ${core} ${capPhrase}. Start on ${firstChain}${p.chains.length > 1 ? ` (first of ${p.chains.length} chains named)` : ' (the only chain named)'}.${age !== null && age < 200 ? ` Recently tracked (${age} days) — early-stage.` : ''}${p.change_7d !== null && p.change_7d <= -25 ? ` TVL fell ${Math.abs(p.change_7d).toFixed(1)}% in 7 days — re-check the live figure first.` : ''} Campaign/points: unknown — do not assume one exists.${p.category === 'CDP' ? ' Minting is a separate, higher-risk T2 variant (approve, deposit, mint, repay) — not the default.' : ''}${p.category === 'Lending' ? ' Borrowing is an optional, higher-risk T2 extension — not the default; liquidation terms are unknown.' : ''}${isRwa ? ' Confirm eligibility and any KYC/region gate on the protocol’s own docs before assuming you can participate; if gated, stay at C0 research-only.' : ''}`,
     `Maintain (~${sk.weekly} min/week, entry estimate): ${sk.maintain} weekly; log any change. One identity, one wallet — never split one position across several wallets.`,
     `Risk and exit: ${sk.risks.join('; ')}. No audit status is in the snapshot — check the protocol’s own audit disclosures; treat an unverified venue as higher-risk. Exit by ${sk.exit}; record the exit in the farm log with date and size.${flagText}`,
+    `Protocol note (entry’s own research, Tier I): ${noteText} ${skipText}`,
   ];
   const ageShort = age === null ? 'tracking start unknown' : `tracked since ${monthYear(p.listed_at!)}`;
   let diff = '';
@@ -1200,9 +1477,13 @@ function buildFarm(p: SnapshotProtocol, asOf: string, rank: number, isLargest: b
     camp: false,
     verdict,
     risks: [...sk.risks],
-    unknowns: ['campaign/points existence', 'gas cost in $', 'lockup/withdrawal terms', 'audit status'],
-    tiers: 'VVIIII',
+    unknowns: unknownsExt,
+    tiers: 'VVIIIII',
     fallback: sk.fallback === true,
+    note: noteText,
+    skip: skipText,
+    researched,
+    riskKnown,
   };
   return { steps, farming };
 }
@@ -1477,7 +1758,7 @@ export function buildRadar(snapshot: Snapshot, snapshotSha256: string): { board:
     const peerMedian = peerN > 0 ? median(peersInCat.map((q) => q.mcap_usd! / q.tvl_usd)) : null;
     const age = ageDays(p, snapshot.as_of);
     const confidence = peerN >= 10 && age !== null ? 'High' : peerN >= 3 && age !== null ? 'Medium' : peerN >= 10 ? 'Medium' : 'Low';
-    const { steps, farming } = buildFarm(p, snapshot.as_of, rank, p.tvl_usd === maxPreTvl, p.slug === oldestWatchlistSlug, watchlist);
+    const { steps, farming } = buildFarm(p, snapshot.as_of, rank, p.tvl_usd === maxPreTvl, p.slug === oldestWatchlistSlug, watchlist, peerN);
     const ws = watchlistStatus(p, snapshot.floor_usd, watchlist);
     if (watchlist.has(p.slug) && ws.status !== 'watchlist') {
       throw new Error(`watchlist rule: ${p.slug} is on the house watchlist but my rule says ${ws.status}`);

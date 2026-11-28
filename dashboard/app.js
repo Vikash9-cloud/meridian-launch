@@ -92,6 +92,8 @@
     if (preset) head = '<p class="resline"><b>Showing ' + list.length + ' of ' + rows.length + '</b> — ' + esc(preset) + '. Sorted by implied value.</p>';
     else head = '<p class="resline"><b>' + list.length + ' of ' + rows.length + '</b> pre-token protocols match. Ranked by base implied value, highest first.</p>';
     var h = '<div class="strip"><b>How to read this board.</b> Implied value = exp(a + b·ln TVL) × growth × maturity, fitted on the 128 protocols with a market cap at 14 Nov 2026 (a = ' + D.validation.fit.a.toFixed(3) + ', b = ' + D.validation.fit.b.toFixed(3) + '). The range is a scenario range (p10–p90 of the model’s residuals), not a confidence interval. Peer proportion is descriptive — it is <b>not</b> a launch probability.<br><b>Reconciliation:</b> ' + D.reconciliation.preToken + ' pre-token ranked = ' + D.reconciliation.watchlist + ' watchlist + ' + D.reconciliation.houseRule + ' excluded from the watchlist by the house rule + ' + D.reconciliation.belowFloor + ' below the $50M floor · ' + D.reconciliation.live + ' record a token · ' + D.reconciliation.total + ' total. The house-rule rows are excluded from the <i>watchlist</i>, not from this board — the board’s criterion is “records no token”.</div>';
+    var topWatch = D.rows.filter(function (r) { return isWatch(r); })[0];
+    h += '<div class="strip" style="border-left-color:#0F766E"><b>Read this first:</b> the top of this board by implied value is CEX and wrapped products — they rank first on size, not on farmability. The watchlist’s highest-ranked farming opportunity is <b>#' + topWatch.rank + ' ' + esc(topWatch.name) + '</b> (' + money(topWatch.implied_value_usd) + ' implied). <a href="#/discovery?watchlist=1">View the 40 watchlist rows</a> &middot; <a href="#/finder">find opportunities that fit your budget and time</a>.</div>';
     h += '<div class="controls">'
       + '<input type="search" id="q" placeholder="Search name, slug, category, chain…" value="' + esc(state.q) + '" aria-label="Search protocols">'
       + '<select id="fCat" aria-label="Category"><option value="">All categories</option>' + cats.map(function (c) { return '<option' + (state.cat === c ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join('') + '</select>'
@@ -171,6 +173,107 @@
       + '<div class="est3"><span>Conservative<br><b>' + money(r.scenario_low_usd) + '</b></span><span>Base<br><b>' + money(r.implied_value_usd) + '</b></span><span>Optimistic<br><b>' + money(r.scenario_high_usd) + '</b></span></div>';
   }
 
+  // ---------------------------------------------------------------- finder (P3-2)
+  // A personalised fit ranking over the same 342 rows. The official board order
+  // is never changed here; this view re-sorts by how well each row fits the
+  // user's constraints, and explains every recommendation. Only constraints the
+  // user actually sets count towards the fit (nSet); unset constraints are not
+  // scored, so an unconstrained view is just the board order.
+  var finder = { budget: 'any', time: 'any', risk: 'standard', chain: '', lockup: 'any' };
+  var FINDER_CHAINS = (function () {
+    var s = {};
+    D.rows.forEach(function (r) { (r.chains || []).forEach(function (c) { s[c] = 1; }); });
+    return Object.keys(s).sort();
+  })();
+
+  function setupMax(r) {
+    var parts = String((r.farming && r.farming.setup) || '30-60').split('-');
+    return parseInt(parts[1] || parts[0] || '60', 10) || 60;
+  }
+
+  function fitRow(r, f) {
+    var full = 0, partial = 0, notes = [], fails = [];
+    var cap = r.farming.cap, cost = r.farming.cost;
+    if (f.budget === '0') { full++; notes.push('$0 — research-and-track path, no deposit'); }
+    else if (f.budget === '50') {
+      if (cap === 'C1') { full++; notes.push('budget $50–$250 fits C1 ($50–$250)'); }
+      else if (cap === 'C3') { partial++; notes.push('C3: research-only until eligible (no deposit at this budget)'); }
+      else { fails.push('budget'); }
+    } else if (f.budget === '250') {
+      if (cap === 'C1') { full++; notes.push('C1 ($50–$250) fits under the $250–$2,500 budget'); }
+      else if (cap === 'C2') { full++; notes.push('budget $250–$2,500 fits C2 ($250–$2,500)'); }
+      else if (cap === 'C3') { partial++; notes.push('C3: research-only until eligible (no deposit at this budget)'); }
+      else { fails.push('budget'); }
+    }
+    if (f.time !== 'any') {
+      if (setupMax(r) <= parseInt(f.time, 10)) { full++; notes.push('setup up to ' + setupMax(r) + ' min fits your ' + f.time + ' min'); }
+      else { fails.push('time'); }
+    }
+    if (f.risk === 'cautious') {
+      if (cap === 'C1' && cost === 'T1' && r.age_days !== null) { full++; notes.push('cautious: C1, light load, age known (' + r.age_days + ' days)'); }
+      else if (cap === 'C3') { partial++; notes.push('C3 research-only — no deposit risk'); }
+      else { partial++; notes.push('not a cautious start (cap ' + cap + ', cost ' + cost + ')'); }
+    } else if (f.risk === 'research') {
+      if (cap === 'C3') { full++; notes.push('research-only is this row’s intended path (C3)'); }
+      else { partial++; notes.push('research steps only (steps 1–2 of the plan)'); }
+    }
+    if (f.chain) {
+      if ((r.chains || []).indexOf(f.chain) >= 0) { full++; notes.push('on ' + f.chain); }
+      else { fails.push('chain'); }
+    }
+    if (f.lockup === 'avoid') {
+      if (cap === 'C3') { full++; notes.push('research-only — no position, no lock-up'); }
+      else if (cap === 'C1' && cost === 'T1') { full++; notes.push('light load (C1, T1) — avoids lock-up'); }
+      else { partial++; notes.push('check lock-up terms first (cap ' + cap + ', cost ' + cost + ') — the snapshot carries no lock-up terms'); }
+    }
+    return { score: full + 0.5 * partial, full: full, notes: notes, fails: fails };
+  }
+
+  function renderFinder() {
+    var f = finder;
+    var nSet = (f.budget !== 'any' ? 1 : 0) + (f.time !== 'any' ? 1 : 0) + (f.risk !== 'standard' ? 1 : 0) + (f.chain ? 1 : 0) + (f.lockup !== 'any' ? 1 : 0);
+    var scored = D.rows.map(function (r) { var fit = fitRow(r, f); return { r: r, fit: fit }; });
+    scored.sort(function (a, b) { return b.fit.score - a.fit.score || b.r.implied_value_usd - a.r.implied_value_usd; });
+    var best = scored.length ? scored[0].fit.score : 0;
+    var shown = scored.slice(0, 25);
+    var failCount = { budget: 0, time: 0, chain: 0 };
+    scored.forEach(function (x) { x.fit.fails.forEach(function (c) { failCount[c] = (failCount[c] || 0) + 1; }); });
+    function opt(v, label, cur) { return '<option value="' + v + '"' + (cur === v ? ' selected' : '') + '>' + label + '</option>'; }
+    var h = '<div class="sect"><h2>Opportunity Finder</h2>'
+      + '<p class="note">A personalised fit ranking — <b>not</b> the valuation board. The official board order never changes; this view re-sorts the same 342 rows by how well each fits your constraints, and explains every recommendation. Snapshot as of 14 Nov 2026; live figures will differ — re-check before acting.</p>'
+      + '<div class="controls">'
+      + '<select id="fBudget" aria-label="Capital budget">' + opt('any', 'Any budget', f.budget) + opt('0', '$0 — research only', f.budget) + opt('50', '$50–$250', f.budget) + opt('250', '$250–$2,500', f.budget) + '</select>'
+      + '<select id="fTime" aria-label="Time available">' + opt('any', 'Any setup time', f.time) + opt('30', 'Setup ≤ 30 min', f.time) + opt('60', 'Setup ≤ 60 min', f.time) + opt('90', 'Setup ≤ 90 min', f.time) + '</select>'
+      + '<select id="fRisk" aria-label="Risk tolerance">' + opt('standard', 'Standard risk', f.risk) + opt('cautious', 'Cautious', f.risk) + opt('research', 'Research-only', f.risk) + '</select>'
+      + '<select id="fChain2" aria-label="Chain">' + opt('', 'Any chain', f.chain) + FINDER_CHAINS.map(function (c) { return opt(c, c, f.chain); }).join('') + '</select>'
+      + '<select id="fLock" aria-label="Lock-up preference">' + opt('any', 'Any lock-up', f.lockup) + opt('avoid', 'Avoid lock-up', f.lockup) + opt('accept', 'Accept lock-up', f.lockup) + '</select>'
+      + '<button id="fReset">Reset</button>'
+      + '</div>';
+    if (f.budget === '0') h += '<div class="strip" style="border-left-color:#0F766E"><b>$0 budget:</b> no deposit is possible — these are research-and-track paths (steps 1–2 of each plan). The ranking below is by fit, not by value.</div>';
+    if (f.budget === '0' && f.lockup === 'accept') h += '<div class="strip"><b>Contradiction:</b> lock-up preference does not apply at $0 — no position is opened.</div>';
+    if (f.risk === 'research' && (f.budget === '50' || f.budget === '250')) h += '<div class="strip"><b>Note:</b> research-only means no deposit — the budget is unused and kept for later.</div>';
+    if (nSet === 0) h += '<div class="strip"><b>No constraints set.</b> The rows below are in board order (by implied value). Set a budget, time, risk, chain or lock-up preference above to rank by fit.</div>';
+    else if (best < nSet) {
+      var relax = Object.keys(failCount).filter(function (k) { return failCount[k] > 0; }).sort(function (a, b) { return failCount[b] - failCount[a]; });
+      h += '<div class="strip"><b>No row meets all ' + nSet + ' set constraints.</b> Best fit is ' + best + '/' + nSet + '. Relaxing the ' + relax.map(function (k) { return k + ' filter (' + failCount[k] + ' rows excluded)'; }).join(', ') + ' would admit more rows.</div>';
+    }
+    h += '<p class="resline">Showing <b>' + shown.length + '</b> of <b>' + scored.length + '</b> rows, ranked by fit' + (nSet > 0 ? ' (best fit ' + best + '/' + nSet + ', then by implied value)' : ' (board order — no constraints set)') + '. Click a row for its full plan.</p>'
+      + '<table><thead><tr><th>Fit</th><th>Protocol</th><th>Capital</th><th>Setup</th><th>Why it fits</th></tr></thead><tbody>';
+    shown.forEach(function (x) {
+      var r = x.r;
+      h += '<tr data-slug="' + esc(r.slug) + '"><td class="num"><b>' + (nSet > 0 ? x.fit.score + '/' + nSet : '—') + '</b></td><td><span class="pname">' + esc(r.name) + '</span><div class="psub">#' + r.rank + ' · ' + esc(r.category || '—') + ' · ' + money(r.implied_value_usd) + ' implied</div></td><td><span class="pill ' + (r.farming.cap === 'C2' ? 'c2' : r.farming.cap === 'C3' ? 'c3' : '') + '">' + r.farming.cap + '</span></td><td class="num">' + esc(r.farming.setup) + ' min</td><td style="font-size:13px">' + esc(x.fit.notes.join('; ') || '—') + '</td></tr>';
+    });
+    h += '</tbody></table></div>';
+    app.innerHTML = h;
+    document.getElementById('fBudget').addEventListener('change', function (e) { finder.budget = e.target.value; renderFinder(); });
+    document.getElementById('fTime').addEventListener('change', function (e) { finder.time = e.target.value; renderFinder(); });
+    document.getElementById('fRisk').addEventListener('change', function (e) { finder.risk = e.target.value; renderFinder(); });
+    document.getElementById('fChain2').addEventListener('change', function (e) { finder.chain = e.target.value; renderFinder(); });
+    document.getElementById('fLock').addEventListener('change', function (e) { finder.lockup = e.target.value; renderFinder(); });
+    document.getElementById('fReset').addEventListener('click', function () { finder = { budget: 'any', time: 'any', risk: 'standard', chain: '', lockup: 'any' }; renderFinder(); });
+    app.querySelectorAll('tr[data-slug]').forEach(function (tr) { tr.addEventListener('click', function () { location.hash = '#/protocol/' + encodeURIComponent(tr.getAttribute('data-slug')); }); });
+  }
+
   function renderDetail(slug) {
     var r = bySlug[slug];
     if (!r) { app.innerHTML = '<p class="resline">No pre-token protocol with slug <b>' + esc(slug) + '</b>.</p><p><a href="#/">← Back to the board</a></p>'; return; }
@@ -199,7 +302,7 @@
       + '<div class="card"><h3>Farm plan — ' + esc(f.plan) + '</h3><ol class="steps">' + steps + '</ol>'
       + '<div class="verdict">Verdict: ' + esc(f.verdict) + '</div>'
       + '<p class="note">No campaign, points programme or airdrop is confirmed for this protocol in the data used here. Participation is positioning for a <i>possible</i> future token, not a claim on one. Cost band ' + esc(f.cost) + ' (' + esc(f.tx) + ' transactions on ' + esc(f.chains.join(', ')) + '); gas cost in $ unknown; setup ~' + esc(f.setup) + ' min and ~' + f.weekly + ' min/week are entry estimates.</p></div>'
-      + '<div class="card"><h3>Risks &amp; unknowns</h3><p><b>Risks to check:</b> ' + f.risks.map(esc).join('; ') + '.</p><p><b>Unknown here (not guessed):</b> ' + f.unknowns.map(esc).join('; ') + '.</p>'
+      + '<div class="card"><h3>Risks &amp; unknowns</h3><p><b>Known risk indicators (from this row’s snapshot figures):</b> ' + (f.riskKnown || []).map(esc).join('; ') + '.</p><p><b>Risks to check:</b> ' + f.risks.map(esc).join('; ') + '.</p><p><b>Unknown here (not guessed):</b> ' + f.unknowns.map(esc).join('; ') + '.</p>'
       + '<p><button id="cmpAdd">' + (cmp.indexOf(r.slug) >= 0 ? 'Remove from compare' : 'Compare +') + '</button> <a href="#/methodology">Methodology</a></p></div>'
       + '</div></div>';
     app.innerHTML = h;
@@ -321,6 +424,17 @@
     if (hash.indexOf('#/validation') === 0) { renderValidation(); return; }
     if (hash.indexOf('#/methodology') === 0) { renderMethodology(); return; }
     if (hash.indexOf('#/live') === 0) { renderLive(); return; }
+    if (hash.indexOf('#/finder') === 0) {
+      var q = hash.split('?')[1] || '';
+      var params = {};
+      q.split('&').forEach(function (pair) { var kv = pair.split('='); if (kv[0]) params[kv[0]] = decodeURIComponent(kv[1] || ''); });
+      if (params.budget) finder.budget = params.budget;
+      if (params.time) finder.time = params.time;
+      if (params.risk) finder.risk = params.risk;
+      if (params.chain) finder.chain = params.chain;
+      if (params.lockup) finder.lockup = params.lockup;
+      renderFinder(); return;
+    }
     if (hash.indexOf('#/discovery') === 0) {
       var q = hash.split('?')[1] || '';
       var params = {};
