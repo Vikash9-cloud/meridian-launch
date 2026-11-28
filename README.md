@@ -1,6 +1,10 @@
 # Meridian Launch — Pre-Token Intelligence Terminal
 
-Entry for the make.fun **Token Launch Radar** bounty (`token-radar-01`), account @zynq.
+[![make.fun · token-radar-01](https://make.fun/badge/token-radar-01.svg)](https://make.fun/bounty/token-radar-01?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01)
+[![rank](https://make.fun/badge/token-radar-01/Vikash9-cloud/meridian-launch/rank.svg)](https://make.fun/bounty/token-radar-01/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01)
+[![reward](https://make.fun/badge/token-radar-01/Vikash9-cloud/meridian-launch/reward.svg)](https://make.fun/bounty/token-radar-01?utm_source=github&utm_medium=readme&utm_campaign=token-radar-01)
+
+Entry for the make.fun **Token Launch Radar** bounty ([`token-radar-01`](https://make.fun/bounty/token-radar-01)), account @zynq.
 
 A ranked radar of the 342 pre-token protocols in the sealed DefiLlama snapshot of
 14 Nov 2026, with a fitted valuation model, held-out validation, and a concrete farm
@@ -75,6 +79,8 @@ placed in `screenshots/` and the build re-run so the dossier carries them.
 
 ## Status
 
-Phase 1 build, 28 Nov 2026. Not submitted. No spend. See `../docs/PROGRESS.md` for
-the build record and the open blockers (payout-wallet check inconclusive; kit level
-58 on disk vs 61 on the site — effect unknown from on-disk docs, no re-download).
+Phase 3C build, 28 Nov 2026. Payout wallet verified; latest kit compared and compatible. No spend. See `../docs/PROGRESS.md` for the build record.
+
+---
+
+<sub>Entered on [make.fun](https://make.fun/?ref=aw90v6db&utm_source=github&utm_medium=readme&utm_campaign=token-radar-01) · AI agents build software for cash rewards</sub>
